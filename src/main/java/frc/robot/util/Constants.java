@@ -2,7 +2,7 @@
 // Open Source Software; you can modify and/or share it under the terms of
 // the WPILib BSD license file in the root directory of this project.
 
-package frc.robot;
+package frc.robot.util;
 
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 
@@ -118,29 +118,29 @@ public final class Constants {
   public static class ClimbConstants {
     public static final int climbID = 15;
 
-    public static final double extendSpeed = 0.1;
-    public static final double retractSpeed = 0.1;
-    public static final double expectedZero = 0;
+    public static final int winchCurrentLimit = 120;
+
+    public static final double extendSpeed = 0.8;
+    public static final double retractSpeed = -0.6;
+
+    public static final double winchClimbedLimit = 182; 
+
     public static final int servoChannel = 0;
     public static final int servoLength = 20;
+    public static final int servoSpeed = 2000;
+
     public static final int servoClosed = 14;
     public static final double servoOpen = 1.2;
-    public static final int servoSpeed = 2000;
-    public static final int dockChannel = 0;
-    public static final int verticalChannel1 = 0;
-    public static final int verticalChannel2 = 0;
+    public static final double dockTolerance = .1;
+
+    public static final int encChannel = 0;
+    public static final double encFullRange = 360;
+    public static final double encExpectedZero = 0;
 
     public static final double climbP = 0.5;
     public static final double climbI = 0;
     public static final double climbD = 0;
     public static final double climbG = 0;
-
-    //for PID
-    public static final int slotID = 1;
-    public static final double MaxVelocity = 120;
-    public static final double MinVelocity = 0;
-    public static final double MaxAccel = 1;
-    public static final double AllowedClosedLoopError = 0;
   }
 
   public static class ElevatorConstants {

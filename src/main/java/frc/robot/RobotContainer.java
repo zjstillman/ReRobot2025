@@ -7,6 +7,8 @@ package frc.robot;
 import frc.robot.commands.Autos;
 import frc.robot.commands.ExampleCommand;
 import frc.robot.subsystems.Climb;
+import frc.robot.util.Constants;
+import frc.robot.util.Constants.OperatorConstants;
 
 import static frc.robot.util.Constants.OperatorConstants;
 
@@ -22,11 +24,13 @@ import edu.wpi.first.wpilibj2.command.button.Trigger;
  */
 public class RobotContainer {
   // The robot's subsystems and commands are defined here...
-  private final Climb m_exampleSubsystem = new Climb();
+  private final Climb climb_subsys = new Climb();
 
   // Replace with CommandPS4Controller or CommandJoystick if needed
   private final CommandXboxController m_driverController =
       new CommandXboxController(OperatorConstants.kDriverControllerPort);
+      private final CommandXboxController m_controllerController =
+      new CommandXboxController(OperatorConstants.kControllerControllerPort);
 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
@@ -44,13 +48,12 @@ public class RobotContainer {
    * joysticks}.
    */
   private void configureBindings() {
-    // Schedule `ExampleCommand` when `exampleCondition` changes to `true`
-    new Trigger(m_exampleSubsystem::exampleCondition)
-        .onTrue(new ExampleCommand(m_exampleSubsystem));
 
-    // Schedule `exampleMethodCommand` when the Xbox controller's B button is pressed,
-    // cancelling on release.
-    m_driverController.b().whileTrue(m_exampleSubsystem.exampleMethodCommand());
+    m_driverController.y().onTrue(climb_subsys.Dock());
+    m_driverController.x().onTrue(climb_subsys.Undock());
+    m_driverController.rightBumper().onTrue(climb_subsys.WinchExtend()).debounce(Constants.debounce_time);
+    m_driverController.leftBumper().onTrue(climb_subsys.WinchRetract()).debounce(Constants.debounce_time);
+    m_driverController.rightBumper().or(m_driverController.leftBumper()).onFalse(climb_subsys.WinchStop()).debounce(Constants.debounce_time);
   }
 
   /**
@@ -60,6 +63,6 @@ public class RobotContainer {
    */
   public Command getAutonomousCommand() {
     // An example command will be run in autonomous
-    return Autos.exampleAuto(m_exampleSubsystem);
+    return Autos.exampleAuto(climb_subsys);
   }
 }

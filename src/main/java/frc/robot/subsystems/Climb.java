@@ -112,7 +112,7 @@ public class Climb extends SubsystemBase {
   }
 
   private Command hookGoToPos(DoubleSupplier pos) {
-    return run(
+    return runOnce(
         () -> {
           hook.setPosition(pos.getAsDouble());
         });

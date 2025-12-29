@@ -48,7 +48,6 @@ public class RobotContainer {
    * joysticks}.
    */
   private void configureBindings() {
-
     m_driverController.y().onTrue(climb_subsys.Dock());
     m_driverController.x().onTrue(climb_subsys.Undock());
     m_driverController.rightBumper()
@@ -66,7 +65,6 @@ public class RobotContainer {
       .and(climb_subsys.isDocked)
         .onTrue(climb_subsys.WinchStop())
           .debounce(Constants.debounce_time);
-    
   }
 
   /**

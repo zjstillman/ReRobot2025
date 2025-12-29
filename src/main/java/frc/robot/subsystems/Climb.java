@@ -71,44 +71,50 @@ public class Climb extends SubsystemBase {
   public Command WinchExtend() {
     // Inline construction of command goes here.
     // Subsystem::RunOnce implicitly requires `this` subsystem.
-    return setWinchSpeed(
-          () -> ClimbConstants.extendSpeed
-        );
+    return startEnd(
+            () -> {
+              setWinchSpeed(ClimbConstants.extendSpeed);
+            },
+            () -> {
+              setWinchSpeed(0.0);
+            }).withName("Winch Extending");
   }
 
   public Command WinchRetract() {
-    return setWinchSpeed(
-          () -> ClimbConstants.retractSpeed
-        );
+    return startEnd(
+            () -> {
+              setWinchSpeed(ClimbConstants.retractSpeed);
+            },
+            () -> {
+              setWinchSpeed(0.0);
+            }).withName("Winch Retracting");
   }
 
   public Command WinchStop() {
-    return setWinchSpeed(
-          () -> 0.0
-        );
+    return runOnce(
+            () -> {
+              setWinchSpeed(0.0);
+            }).withName("Winch Stop");
   }
 
   public Command Dock() {
     return hookGoToPos(
           () -> ClimbConstants.servoOpen
-        );
+        ).withName("Dock");
   }
 
   public Command Undock() {
     return hookGoToPos(
           () -> ClimbConstants.servoClosed
-        );
+        ).withName("Undock");
   }
 
   
   public final Trigger isDocked = new Trigger(this::isDocked);
   public final Trigger isClimbed = new Trigger(this::isClimbed);
 
-  private Command setWinchSpeed(DoubleSupplier speed) {
-    return runOnce(
-        () -> {
-          winch_motor.set(speed.getAsDouble());
-        });
+  private void setWinchSpeed(double speed) {
+    winch_motor.set(speed);
   }
 
   private Command hookGoToPos(DoubleSupplier pos) {

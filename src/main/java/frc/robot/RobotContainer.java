@@ -51,15 +51,11 @@ public class RobotContainer {
     m_driverController.y().onTrue(climb_subsys.Dock());
     m_driverController.x().onTrue(climb_subsys.Undock());
     m_driverController.rightBumper()
-      .onTrue(climb_subsys.WinchExtend())
+      .whileTrue(climb_subsys.WinchExtend())
         .debounce(Constants.debounce_time);
     m_driverController.leftBumper()
-      .onTrue(climb_subsys.WinchRetract())
+      .whileTrue(climb_subsys.WinchRetract())
         .debounce(Constants.debounce_time);
-    m_driverController.rightBumper()
-      .or(m_driverController.leftBumper())
-        .onFalse(climb_subsys.WinchStop())
-          .debounce(Constants.debounce_time);
     m_driverController.leftBumper()
       .and(climb_subsys.isClimbed)
       .and(climb_subsys.isDocked)

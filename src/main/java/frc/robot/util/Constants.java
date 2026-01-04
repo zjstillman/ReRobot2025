@@ -210,5 +210,42 @@ public final class Constants {
     public static final int coralCurrent = 20;
   }
 
+    /**
+     * Just used in <code>SwerveModule.java</code>
+     */
+    public static class SwerveModule{
+      public static final double wheelDiameter = 0.0762; //meters
+      public static final double wheelCircumference = Math.PI * wheelDiameter; // meters
+      public static final double wheelTeeth = 14;
+      // 45 teeth bevel gear, 22 teeth 1st stage spur gear, 15 teeth on bevel pinion gear
+      public static final double wheelGearRatio = (45.0 * 22) / (wheelTeeth * 15.0);
+      public static final double wheelEncoderPositionConversion = wheelDiameter * Math.PI / wheelGearRatio; // meters
+      public static final double wheelEncoderVelocityConversion = wheelEncoderPositionConversion / 60.0; // meters per second
+      public static final double wheelMotorFreeSpeed = 5676.0 / 60; // rotations per second
+      public static final double wheelFreeSpeed = (wheelMotorFreeSpeed * wheelCircumference) / wheelGearRatio; // rotations per second
+      public static final double wheelP = 0.04;
+      public static final double wheelI = 0;
+      public static final double wheelD = 0;
+      public static final double wheelFF = 0.22194;
+      public static final double wheelOutputMin = -1;
+      public static final double wheelOutputMax = 1;
+      public static final IdleMode wheelIdleMode = IdleMode.kBrake;
+      public static final int wheelCurrentLimit = 50; // amps
 
+      public static final boolean turnInverted = true;
+      public static final double turnEncoderPositionConversion = Math.PI * 2; // radians
+      public static final double turnEncoderVelocityConversion = Math.PI * 2 / 60; // radians per seconds
+      public static final double turnP = 1;
+      public static final double turnI = 0;
+      public static final double turnD = 0;
+      public static final double turnFF = 0;
+      public static final double turnOutputMin = -1;
+      public static final double turnOutputMax = 1;
+      public static final double turnEncoderPositionPIDMinInput = 0;
+      public static final double turnEncoderPositionPIDMaxInput = turnEncoderPositionConversion;
+      public static final IdleMode turnIdleMode = IdleMode.kBrake;
+      public static final int turnCurrentLimit = 20; // amps
+
+
+  }
 }

@@ -9,6 +9,7 @@ import frc.robot.commands.ExampleCommand;
 import frc.robot.subsystems.AlgaeEndEffector;
 import frc.robot.subsystems.Climb;
 import frc.robot.subsystems.CoralWheels;
+import frc.robot.subsystems.Drive;
 import frc.robot.subsystems.RobotState;
 import frc.robot.util.Constants;
 import frc.robot.util.Constants.OperatorConstants;
@@ -31,6 +32,7 @@ public class RobotContainer {
   private final Climb climb_subsys = new Climb();
   private final AlgaeEndEffector algae_end_eff_subsys = new AlgaeEndEffector();
   private final CoralWheels coral_wheels_subsys = new CoralWheels();
+  private final Drive drive_subsys = new Drive();
 
   // Replace with CommandPS4Controller or CommandJoystick if needed
   private final CommandXboxController m_driverController =
@@ -92,6 +94,14 @@ public class RobotContainer {
       .and(climb_subsys.isDocked)
         .onTrue(climb_subsys.WinchStopCommand())
           .debounce(Constants.debounce_time);
+
+
+    drive_subsys.setDefaultCommand(
+      drive_subsys.JoyStickDriveCommand(
+        m_driverController::getLeftX,
+        m_driverController::getLeftY,
+        m_driverController::getRightX,
+        m_driverController::getRightY));
   }
 
   /**

@@ -6,7 +6,9 @@ package frc.robot;
 
 import frc.robot.commands.Autos;
 import frc.robot.commands.ExampleCommand;
+import frc.robot.subsystems.AlgaeEndEffector;
 import frc.robot.subsystems.Climb;
+import frc.robot.subsystems.RobotState;
 import frc.robot.util.Constants;
 import frc.robot.util.Constants.OperatorConstants;
 
@@ -24,13 +26,15 @@ import edu.wpi.first.wpilibj2.command.button.Trigger;
  */
 public class RobotContainer {
   // The robot's subsystems and commands are defined here...
+  private final RobotState state_subsys = new RobotState();
   private final Climb climb_subsys = new Climb();
+  private final AlgaeEndEffector algae_end_eff_subsys = new AlgaeEndEffector();
 
   // Replace with CommandPS4Controller or CommandJoystick if needed
   private final CommandXboxController m_driverController =
       new CommandXboxController(OperatorConstants.kDriverControllerPort);
-      private final CommandXboxController m_controllerController =
-      new CommandXboxController(OperatorConstants.kControllerControllerPort);
+  private final CommandXboxController m_operatorController =
+      new CommandXboxController(OperatorConstants.kOperatorControllerPort);
 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
@@ -48,18 +52,35 @@ public class RobotContainer {
    * joysticks}.
    */
   private void configureBindings() {
-    m_driverController.y().onTrue(climb_subsys.Dock());
-    m_driverController.x().onTrue(climb_subsys.Undock());
+    // Operator Controller Bindings 
+    m_operatorController.back()
+      .onTrue(state_subsys.ToggleAlgaeCoralModeCommand())
+        .debounce(Constants.debounce_time);
+
+    // This might stutter due to intake stopping the wheels when it ends before hold algae runs them again
+    // There are ways to fix this but I am struggling to think of an elegant way to do it
+    m_operatorController.leftBumper()
+      .and(state_subsys.inAlgaeMode)
+        .whileTrue(algae_end_eff_subsys.IntakeCommand()
+          .until(algae_end_eff_subsys.hasAlgae)
+          .andThen(algae_end_eff_subsys.HoldAlgaeCommand()));
+    m_operatorController.rightBumper()
+      .and(state_subsys.inAlgaeMode)
+        .whileTrue(algae_end_eff_subsys.EjectCommand());
+
+    // Driver Controller Bindings
+    m_driverController.y().onTrue(climb_subsys.DockCommand());
+    m_driverController.x().onTrue(climb_subsys.UndockCommand());
     m_driverController.rightBumper()
-      .whileTrue(climb_subsys.WinchExtend())
+      .whileTrue(climb_subsys.WinchExtendCommand())
         .debounce(Constants.debounce_time);
     m_driverController.leftBumper()
-      .whileTrue(climb_subsys.WinchRetract())
+      .whileTrue(climb_subsys.WinchRetractCommand())
         .debounce(Constants.debounce_time);
     m_driverController.leftBumper()
       .and(climb_subsys.isClimbed)
       .and(climb_subsys.isDocked)
-        .onTrue(climb_subsys.WinchStop())
+        .onTrue(climb_subsys.WinchStopCommand())
           .debounce(Constants.debounce_time);
   }
 

@@ -24,7 +24,7 @@ public final class Constants {
 
   public static class OperatorConstants {
     public static final int kDriverControllerPort = 0;
-    public static final int kControllerControllerPort = 1;
+    public static final int kOperatorControllerPort = 1;
   }
 
   public static class DriveConstants {
@@ -176,6 +176,7 @@ public final class Constants {
     public static final int leftAlgaeID = 11;
     public static final int rightAlgaeID = 12;
     public static final double algaeIntakeSpeed = 0.9;
+    public static final double algaeHoldSpeed = 0.2; // Fake number I (Zak) made for the concept
     public static final double algaeEjectSpeed = -0.7;
     public static final int AlgaeSensorChannel = 0;
     public static final int algaeCurrentLimit = 40;

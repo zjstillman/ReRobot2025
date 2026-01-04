@@ -28,9 +28,9 @@ import frc.robot.util.Constants.ClimbConstants;
 
 public class Climb extends SubsystemBase {
 
-  TalonFX winch_motor;
-  LinearServo hook;
-  DutyCycleEncoder winch_encoder;
+  private final TalonFX winch_motor;
+  private final LinearServo hook;
+  private final DutyCycleEncoder winch_encoder;
 
   /** Creates a new Climb Subsystem. */
   public Climb() {
@@ -68,7 +68,7 @@ public class Climb extends SubsystemBase {
    *
    * @return a command that extends the winch
    */
-  public Command WinchExtend() {
+  public Command WinchExtendCommand() {
     // Inline construction of command goes here.
     // Subsystem::RunOnce implicitly requires `this` subsystem.
     return startEnd(
@@ -80,7 +80,7 @@ public class Climb extends SubsystemBase {
             }).withName("Winch Extending");
   }
 
-  public Command WinchRetract() {
+  public Command WinchRetractCommand() {
     return startEnd(
             () -> {
               setWinchSpeed(ClimbConstants.retractSpeed);
@@ -90,20 +90,20 @@ public class Climb extends SubsystemBase {
             }).withName("Winch Retracting");
   }
 
-  public Command WinchStop() {
+  public Command WinchStopCommand() {
     return runOnce(
             () -> {
               setWinchSpeed(0.0);
             }).withName("Winch Stop");
   }
 
-  public Command Dock() {
+  public Command DockCommand() {
     return hookGoToPos(
           () -> ClimbConstants.servoOpen
         ).withName("Dock");
   }
 
-  public Command Undock() {
+  public Command UndockCommand() {
     return hookGoToPos(
           () -> ClimbConstants.servoClosed
         ).withName("Undock");

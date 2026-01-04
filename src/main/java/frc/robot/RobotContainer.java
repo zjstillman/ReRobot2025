@@ -58,8 +58,8 @@ public class RobotContainer {
   private void configureBindings() {
     // Operator Controller Bindings 
     m_operatorController.back()
-      .onTrue(state_subsys.ToggleAlgaeCoralModeCommand())
-        .debounce(Constants.debounce_time);
+      .debounce(Constants.debounce_time)
+        .onTrue(state_subsys.ToggleAlgaeCoralModeCommand());
 
     // This might stutter due to intake stopping the wheels when it ends before hold algae runs them again
     // There are ways to fix this but I am struggling to think of an elegant way to do it
@@ -80,20 +80,34 @@ public class RobotContainer {
       .and(state_subsys.inCoralMode)
         .whileTrue(coral_wheels_subsys.EjectCommand());
 
+    m_operatorController.start().onTrue(state_subsys.SetLevelGroundCommand());
+    m_operatorController.a().onTrue(state_subsys.SetLevelTroughCommand());
+    m_operatorController.x().onTrue(state_subsys.SetLevel2Command());
+    m_operatorController.b().onTrue(state_subsys.SetLevel3Command());
+    m_operatorController.y().onTrue(state_subsys.SetLevel4Command());
+    m_operatorController.a().onTrue(state_subsys.SetLevelTroughCommand());
+
+
     // Driver Controller Bindings
     m_driverController.y().onTrue(climb_subsys.DockCommand());
+
     m_driverController.x().onTrue(climb_subsys.UndockCommand());
+
     m_driverController.rightBumper()
-      .whileTrue(climb_subsys.WinchExtendCommand())
-        .debounce(Constants.debounce_time);
+      .debounce(Constants.debounce_time)
+        .whileTrue(climb_subsys.WinchExtendCommand());
+
     m_driverController.leftBumper()
-      .whileTrue(climb_subsys.WinchRetractCommand())
-        .debounce(Constants.debounce_time);
-    m_driverController.leftBumper()
-      .and(climb_subsys.isClimbed)
-      .and(climb_subsys.isDocked)
-        .onTrue(climb_subsys.WinchStopCommand())
-          .debounce(Constants.debounce_time);
+      .debounce(Constants.debounce_time)
+        .whileTrue(climb_subsys.WinchRetractCommand()
+          .until(climb_subsys.isClimbed
+            .and(climb_subsys.isDocked))
+          .andThen(climb_subsys.WinchStopCommand()));
+
+    m_driverController.b().onTrue(state_subsys.SetLevelStationCommand());
+
+
+    // Automated Elevator Setting
 
 
     drive_subsys.setDefaultCommand(

@@ -8,6 +8,7 @@ import frc.robot.commands.Autos;
 import frc.robot.commands.ExampleCommand;
 import frc.robot.subsystems.AlgaeEndEffector;
 import frc.robot.subsystems.Climb;
+import frc.robot.subsystems.CoralWheels;
 import frc.robot.subsystems.RobotState;
 import frc.robot.util.Constants;
 import frc.robot.util.Constants.OperatorConstants;
@@ -29,6 +30,7 @@ public class RobotContainer {
   private final RobotState state_subsys = new RobotState();
   private final Climb climb_subsys = new Climb();
   private final AlgaeEndEffector algae_end_eff_subsys = new AlgaeEndEffector();
+  private final CoralWheels coral_wheels_subsys = new CoralWheels();
 
   // Replace with CommandPS4Controller or CommandJoystick if needed
   private final CommandXboxController m_driverController =
@@ -67,6 +69,14 @@ public class RobotContainer {
     m_operatorController.rightBumper()
       .and(state_subsys.inAlgaeMode)
         .whileTrue(algae_end_eff_subsys.EjectCommand());
+
+    m_operatorController.leftBumper()
+      .and(state_subsys.inCoralMode)
+        .whileTrue(coral_wheels_subsys.IntakeCommand());
+
+    m_operatorController.rightBumper()
+      .and(state_subsys.inCoralMode)
+        .whileTrue(coral_wheels_subsys.EjectCommand());
 
     // Driver Controller Bindings
     m_driverController.y().onTrue(climb_subsys.DockCommand());

@@ -202,8 +202,10 @@ public final class Constants {
     public static final int leftCoralID = 13;
     public static final int rightCoralID = 14;
     
-    public static final double coralIntakeSpeed = -0.3;
+    public static final double coralIntakeSpeed = 0.3;
     public static final double coralEjectSpeed = -0.3;
+    public static final double coralHoldSpeed = 0.1;
+
 
     public static final int coralCurrent = 20;
   }

@@ -4,35 +4,93 @@
 
 package frc.robot.subsystems;
 
+import com.revrobotics.spark.SparkBase.PersistMode;
+import com.revrobotics.spark.SparkBase.ResetMode;
+import com.revrobotics.spark.SparkLowLevel.MotorType;
+import com.revrobotics.spark.SparkMax;
+import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
+import com.revrobotics.spark.config.SparkMaxConfig;
+
+import edu.wpi.first.math.filter.Debouncer.DebounceType;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
+import frc.robot.util.Constants;
+import frc.robot.util.Constants.CoralWheelsConstants;
 
 public class CoralWheels extends SubsystemBase {
-  /** Creates a new CoralWheels subsystem. */
-  public CoralWheels() {}
 
-  /**
-   * Example command factory method.
+    private final SparkMax rightMotor;
+    private final SparkMax leftMotor;
+
+  /** Creates a new CoralWheels subsystem. */
+  public CoralWheels() {
+    rightMotor = new SparkMax(CoralWheelsConstants.rightCoralID,MotorType.kBrushless);
+    leftMotor = new SparkMax(CoralWheelsConstants.leftCoralID,MotorType.kBrushless);
+
+    SparkMaxConfig configL = new SparkMaxConfig();
+
+    configL
+        .idleMode(IdleMode.kBrake);
+
+    leftMotor.configure(configL, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+    
+    SparkMaxConfig configR = new SparkMaxConfig();
+
+     // Setup left motor to follow right motor, but inverted
+    configR
+        .idleMode(IdleMode.kBrake)
+        .follow(rightMotor, true);
+
+    rightMotor.configure(configR, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+  }
+
+ /**
+   * Intakes Coral
    *
    * @return a command
    */
-  public Command exampleMethodCommand() {
-    // Inline construction of command goes here.
-    // Subsystem::RunOnce implicitly requires `this` subsystem.
-    return runOnce(
-        () -> {
-          /* one-time action goes here */
-        });
+  public Command IntakeCommand() {
+    return RunAtSpeed(CoralWheelsConstants.coralIntakeSpeed)
+            .finallyDo(
+              () -> {
+                leftMotor.set(0);
+              })
+              .until(intakeFinished)
+                .andThen(HoldAlgaeCommand());
+  }
+
+  public Command HoldAlgaeCommand() {
+    return RunAtSpeed(CoralWheelsConstants.coralHoldSpeed);
   }
 
   /**
-   * An example method querying a boolean state of the subsystem (for example, a digital sensor).
+   * Ejects Coral
    *
-   * @return value of some boolean subsystem state, such as a digital sensor.
+   * @return a command
    */
-  public boolean exampleCondition() {
-    // Query some boolean state, such as a digital sensor.
-    return false;
+  public Command EjectCommand() {
+    return startEnd(
+        () -> {
+          leftMotor.set(CoralWheelsConstants.coralEjectSpeed);
+        },
+        () -> {
+          leftMotor.set(0);
+        });
+  }
+
+  private Command RunAtSpeed(double speed) {
+    return run(
+      () -> {
+        leftMotor.set(speed);
+      });
+  }
+
+  private final Trigger intakeFinished = new Trigger(this::intakeFinished).debounce(Constants.debounce_time, DebounceType.kBoth);
+
+  private boolean intakeFinished() {
+    return rightMotor.getOutputCurrent() > CoralWheelsConstants.coralCurrent &&
+           leftMotor.getOutputCurrent() > CoralWheelsConstants.coralCurrent;
   }
 
   @Override

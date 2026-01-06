@@ -166,10 +166,23 @@ public final class Constants {
     public static final double maxAccel = 0; //1
     public static final double maxVel = 0; //0.5
     public static final double allowedErr = 0.01;
+    public static final double nearDist = .05;
     public static final double elevRevsPerRotation = 45;
     public static final double elevRevsPerMeter = elevRevsPerRotation * 2.58;
     public static final int elevCurrentLimit = 40;
     public static final IdleMode elevIdleMode = IdleMode.kBrake;
+
+    public static final double groundPos = .01;
+    public static final double troughPos = .10;
+    public static final double coralLevel2Pos = .45;
+    public static final double algaeLevel2Pos = .55;
+    public static final double coralLevel3Pos = .87;
+    public static final double algaeLevel3Pos = .95;
+    public static final double coralLevel4Pos = 1.526;
+    public static final double stationPos = .36;
+
+    public static final double reefHeight = .05;
+    public static final double stationWallHeight = .30;
   }
 
   public static class AlgaeEndEffectorConstants {

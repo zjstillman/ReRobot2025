@@ -4,36 +4,103 @@
 
 package frc.robot.subsystems;
 
+import java.util.function.DoubleSupplier;
+
+import com.revrobotics.AbsoluteEncoder;
+import com.revrobotics.spark.SparkBase.ControlType;
+import com.revrobotics.spark.SparkBase.PersistMode;
+import com.revrobotics.spark.SparkBase.ResetMode;
+import com.revrobotics.spark.SparkClosedLoopController;
+import com.revrobotics.spark.SparkLowLevel.MotorType;
+import com.revrobotics.spark.SparkMax;
+import com.revrobotics.spark.config.ClosedLoopConfig.FeedbackSensor;
+import com.revrobotics.spark.config.SparkMaxConfig;
+
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
+import frc.robot.util.Constants.CoralWristConstants;
 
 public class CoralWrist extends SubsystemBase {
+  private final SparkMax pivotMotor;
+  private final AbsoluteEncoder pivotEncoder;
+
+  private final SparkClosedLoopController controller;
+  private double setAngle = 0;
   /** Creates a new ExampleSubsystem. */
-  public CoralWrist() {}
+  public CoralWrist() {
+    pivotMotor = new SparkMax(CoralWristConstants.pivotCoralID, MotorType.kBrushless);
+    pivotEncoder = pivotMotor.getAbsoluteEncoder();
 
-  /**
-   * Example command factory method.
-   *
-   * @return a command
-   */
-  public Command exampleMethodCommand() {
-    // Inline construction of command goes here.
-    // Subsystem::RunOnce implicitly requires `this` subsystem.
+    SparkMaxConfig config = new SparkMaxConfig();
+    config
+          .idleMode(CoralWristConstants.pivotIdleMode)
+          .smartCurrentLimit(CoralWristConstants.pivotCurrentLimit)
+          .secondaryCurrentLimit(CoralWristConstants.pivotCurrentLimit+1)
+          .closedLoop
+            .feedbackSensor(FeedbackSensor.kAbsoluteEncoder)
+            .pidf(CoralWristConstants.pivotP,
+                  CoralWristConstants.pivotI,
+                  CoralWristConstants.pivotD,
+                  CoralWristConstants.pivotFF)
+            .outputRange(CoralWristConstants.pivotOutputMin, 
+                         CoralWristConstants.pivotOutputMax);
+    
+    pivotMotor.configure(config, ResetMode.kResetSafeParameters, PersistMode.kNoPersistParameters);
+
+    controller = pivotMotor.getClosedLoopController();
+  }
+
+  public Command goToTroughAngleCommand() {
+    return goToAngleCommand(() -> CoralWristConstants.troughAngle);
+  }
+
+  public Command goToLevel2AngleCommand() {
+    return goToAngleCommand(() -> CoralWristConstants.level2Angle);
+  }
+
+  public Command goToLevel3AngleCommand() {
+    return goToAngleCommand(() -> CoralWristConstants.level3Angle);
+  }
+
+  public Command goToLevel4AngleCommand() {
+    return goToAngleCommand(() -> CoralWristConstants.level4Angle);
+  }
+
+  public Command goToStationAngleCommand() {
+    return goToAngleCommand(() -> CoralWristConstants.stationAngle);
+  }
+
+  public Command goToStowAngleCommand() {
+    return goToAngleCommand(() -> CoralWristConstants.stowAngle);
+  }
+
+  public final Trigger nearPos = new Trigger(this::nearPos);
+  public final Trigger extended = new Trigger(this::extended);
+
+  private Command goToAngleCommand(DoubleSupplier angle) {
     return runOnce(
-        () -> {
-          /* one-time action goes here */
-        });
+      () -> toAngle(angle.getAsDouble())
+    );
   }
 
-  /**
-   * An example method querying a boolean state of the subsystem (for example, a digital sensor).
-   *
-   * @return value of some boolean subsystem state, such as a digital sensor.
-   */
-  public boolean exampleCondition() {
-    // Query some boolean state, such as a digital sensor.
-    return false;
+  private void toAngle(double angle) {
+    setAngle = angle;
+    controller.setReference(angleToPos(angle), ControlType.kPosition);
   }
+
+  private double angleToPos(double angle) {
+    return angle / 360.0;
+  }
+
+  private boolean extended() {
+    return pivotEncoder.getPosition() > CoralWristConstants.extendedAngle;
+  }
+
+  private boolean nearPos() {
+    return Math.abs(pivotEncoder.getPosition() - angleToPos(setAngle)) <= CoralWristConstants.nearAngle;
+  }
+
 
   @Override
   public void periodic() {

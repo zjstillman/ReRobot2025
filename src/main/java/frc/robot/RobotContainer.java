@@ -5,14 +5,14 @@
 package frc.robot;
 
 import frc.robot.commands.Autos;
-import frc.robot.commands.ExampleCommand;
 import frc.robot.subsystems.AlgaeEndEffector;
 import frc.robot.subsystems.Climb;
 import frc.robot.subsystems.CoralWheels;
+import frc.robot.subsystems.CoralWrist;
 import frc.robot.subsystems.Drive;
+import frc.robot.subsystems.Elevator;
 import frc.robot.subsystems.RobotState;
 import frc.robot.util.Constants;
-import frc.robot.util.Constants.OperatorConstants;
 
 import static frc.robot.util.Constants.OperatorConstants;
 
@@ -33,6 +33,8 @@ public class RobotContainer {
   private final AlgaeEndEffector algae_end_eff_subsys = new AlgaeEndEffector();
   private final CoralWheels coral_wheels_subsys = new CoralWheels();
   private final Drive drive_subsys = new Drive();
+  private final Elevator elev_subsys = new Elevator();
+  private final CoralWrist wrist_subsys = new CoralWrist();
 
   // Replace with CommandPS4Controller or CommandJoystick if needed
   private final CommandXboxController m_driverController =
@@ -108,6 +110,38 @@ public class RobotContainer {
 
 
     // Automated Elevator Setting
+    state_subsys.setToGroundLevel
+      .onTrue(elev_subsys.goToGroundCommand()
+        .alongWith(wrist_subsys.goToStowAngleCommand()));
+
+    state_subsys.setToTroughLevel
+      .onTrue(elev_subsys.goToTroughCommand()
+        .alongWith(wrist_subsys.goToTroughAngleCommand()));
+
+    state_subsys.setToLevel2.and(state_subsys.inCoralMode)
+      .onTrue(elev_subsys.goToCoralLevel2Command()
+        .alongWith(wrist_subsys.goToLevel2AngleCommand()));
+    
+    state_subsys.setToLevel2.and(state_subsys.inAlgaeMode)
+      .onTrue(elev_subsys.goToAlgaeLevel2Command()
+        .alongWith(wrist_subsys.goToStowAngleCommand()));
+
+    state_subsys.setToLevel3.and(state_subsys.inCoralMode)
+      .onTrue(elev_subsys.goToCoralLevel3Command()
+        .alongWith(wrist_subsys.goToLevel3AngleCommand()));
+
+    state_subsys.setToLevel3.and(state_subsys.inAlgaeMode)
+      .onTrue(elev_subsys.goToAlgaeLevel3Command()
+        .alongWith(wrist_subsys.goToStowAngleCommand()));
+
+    state_subsys.setToLevel4
+      .onTrue(elev_subsys.goToCoralLevel4Command()
+      .alongWith(wrist_subsys.goToLevel4AngleCommand()));
+    
+    state_subsys.setToStationLevel
+      .onTrue(elev_subsys.goToStationCommand()
+      .alongWith(wrist_subsys.goToStationAngleCommand()));
+
 
 
     drive_subsys.setDefaultCommand(

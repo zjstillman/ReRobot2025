@@ -209,6 +209,15 @@ public final class Constants {
     public static final IdleMode pivotIdleMode = IdleMode.kBrake;
     public static final int pivotCurrentLimit = 90;
 
+    public static final double troughAngle = 90;
+    public static final double level2Angle = 120;
+    public static final double level3Angle = 120;
+    public static final double level4Angle = 145;
+    public static final double stationAngle = 50;
+    public static final double stowAngle = 10;
+
+    public static final double nearAngle = 5;
+    public static final double extendedAngle = 15;
   }
   
   public static class CoralWheelsConstants {

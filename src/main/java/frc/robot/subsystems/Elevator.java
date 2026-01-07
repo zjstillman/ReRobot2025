@@ -70,7 +70,7 @@ public class Elevator extends SubsystemBase {
 
   // Command Factories
 
-  public Command goToGround() {
+  public Command goToGroundCommand() {
     return goToPosCommand(() -> ElevatorConstants.groundPos);
   }
 
@@ -103,10 +103,10 @@ public class Elevator extends SubsystemBase {
   }
 
 
-  public Trigger inPos = new Trigger(this::inPos);
-  public Trigger nearPos = new Trigger(this::nearPos);
-  public Trigger aboveReef = new Trigger(this::aboveReef);
-  public Trigger aboveStation = new Trigger(this::aboveStationWall);
+  public final Trigger inPos = new Trigger(this::inPos);
+  public final Trigger nearPos = new Trigger(this::nearPos);
+  public final Trigger aboveReef = new Trigger(this::aboveReef);
+  public final Trigger aboveStation = new Trigger(this::aboveStationWall);
 
 
   private Command goToPosCommand(DoubleSupplier pos) {
@@ -117,8 +117,8 @@ public class Elevator extends SubsystemBase {
   }
 
   private void setPos(double pos) {
-    controller.setReference(pos, ControlType.kPosition);
     setPos = pos;
+    controller.setReference(pos, ControlType.kPosition);
   }
 
   private boolean inPos() {

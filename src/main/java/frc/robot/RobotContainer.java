@@ -17,6 +17,7 @@ import frc.robot.util.Constants;
 import static frc.robot.util.Constants.OperatorConstants;
 
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
@@ -110,6 +111,9 @@ public class RobotContainer {
 
 
     // Automated Elevator Setting
+
+    // More could be done here with including triggers for elevator 
+    // being close to the proper position (nearPos) before moving the wrist
     state_subsys.setToGroundLevel
       .onTrue(elev_subsys.goToGroundCommand()
         .alongWith(wrist_subsys.goToStowAngleCommand()));
@@ -142,6 +146,17 @@ public class RobotContainer {
       .onTrue(elev_subsys.goToStationCommand()
       .alongWith(wrist_subsys.goToStationAngleCommand()));
 
+
+
+    // Example more complex command group to score on level 4
+    // (Ideally this would include an auto alignment using drive)
+    m_driverController.a().whileTrue(
+      state_subsys.SetLevel4Command()
+        .alongWith(
+          Commands.waitUntil(
+            elev_subsys.inPos
+            .and(wrist_subsys.nearPos))
+          .andThen(coral_wheels_subsys.EjectCommand())));
 
 
     drive_subsys.setDefaultCommand(
